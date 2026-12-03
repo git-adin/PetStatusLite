@@ -31,6 +31,7 @@ class AddonTests(unittest.TestCase):
             function widget:SetText(text) self.text = text end
             function widget:SetPoint(...) self.point = { ... } end
             function widget:GetPoint() return unpack(self.point) end
+            function widget:HookScript(name, callback) self[name] = callback end
             function widget:SetWidth(width) self.width = width end
             function widget:GetStringHeight() return 40 end
             function widget:GetFrameLevel() return 1 end
@@ -67,6 +68,13 @@ class AddonTests(unittest.TestCase):
 
             UIParent = CreateFrame("Frame")
             Minimap = CreateFrame("Frame", nil, UIParent)
+            MapWidth, MapHeight = 140, 120
+            function Minimap:GetWidth() return MapWidth end
+            function Minimap:GetHeight() return MapHeight end
+            function Minimap:GetCenter() return 200, 150 end
+            function Minimap:GetEffectiveScale() return 0.5 end
+            function GetCursorPosition() return CursorX, CursorY end
+            GameTooltip = { Hide = function() end }
             SlashCmdList = {}
             Class, ActivePet, PetName = "HUNTER", true, "Ash"
             PetGUID, Now = "Pet-1", 0
@@ -186,6 +194,32 @@ class AddonTests(unittest.TestCase):
         self.assertTrue(ui.Timer.cancelled)
         self.lua.execute('SlashCmdList.PETSTATUSLITE("")')
         self.assertTrue(ui.Panel.shown)
+
+    def test_minimap_button_drags_with_ui_scale_and_stops_tracking(self):
+        ui = self.load_addon()
+        self.assertEqual(ui.MinimapButton.point[1], "BOTTOMLEFT")
+        self.lua.execute(
+            '''
+            CursorX, CursorY = 100, 150
+            MinimapButton:OnDragStart()
+            MinimapButton:OnUpdate()
+            '''
+        )
+        self.assertAlmostEqual(ui.MinimapButton.point[4], 0)
+        self.assertAlmostEqual(ui.MinimapButton.point[5], 64)
+        self.lua.execute('CursorX, CursorY = 0, 75; MinimapButton:OnDragStop()')
+        self.assertIsNone(ui.MinimapButton.OnUpdate)
+        self.assertAlmostEqual(ui.MinimapButton.point[4], -74)
+        self.assertAlmostEqual(ui.PetStatusLiteDB.minimapButtonAngle, 3.141592653589793)
+        self.assertTrue(ui.Panel.shown)
+        self.assertFalse(ui.Options.shown)
+
+    def test_minimap_button_restores_angle_and_follows_resize(self):
+        self.lua.execute('PetStatusLiteDB = { minimapButtonAngle = -math.pi / 2 }')
+        ui = self.load_addon()
+        self.assertAlmostEqual(ui.MinimapButton.point[5], -64)
+        self.lua.execute('MapHeight = 160; Minimap:OnSizeChanged()')
+        self.assertAlmostEqual(ui.MinimapButton.point[5], -84)
 
     def test_restores_and_saves_panel_position(self):
         self.lua.execute(

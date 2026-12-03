@@ -6,6 +6,7 @@ Extract `PetStatusLite.zip` into `_forever_/Interface/AddOns/`. The resulting pa
 
 - Left-click the minimap button or type `/petstatuslite` to show or hide the panel.
 - Right-click the button or type `/petstatuslite options` to choose which stats to show.
+- Drag the minimap button with the left mouse button to move it around the rim. Its position is saved per character.
 - Drag the panel with the left mouse button to move it. Position, visibility, and stat choices are saved per character.
 
 The panel shows your active pet's level, XP remaining to the next level, loyalty rank, and happiness as the hunger indicator. A pet at your level shows **At your level** in the XP row.

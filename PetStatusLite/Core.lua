@@ -254,9 +254,22 @@ local function initialize()
 
     local button = CreateFrame("Button", nil, Minimap)
     button:SetSize(28, 28)
-    button:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMLEFT", 7, 7)
+    local function positionButton()
+        button:ClearAllPoints()
+        local angle = db.minimapButtonAngle
+        if type(angle) == "number" and angle >= -math.pi and angle <= math.pi then
+            local x = math.cos(angle) * (Minimap:GetWidth() / 2 + 4)
+            local y = math.sin(angle) * (Minimap:GetHeight() / 2 + 4)
+            button:SetPoint("CENTER", Minimap, "CENTER", x, y)
+        else
+            button:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMLEFT", 7, 7)
+        end
+    end
+    positionButton()
+    Minimap:HookScript("OnSizeChanged", positionButton)
     button:SetFrameLevel(Minimap:GetFrameLevel() + 8)
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button:RegisterForDrag("LeftButton")
     button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 
     local icon = button:CreateTexture(nil, "ARTWORK")
@@ -270,6 +283,29 @@ local function initialize()
     rim:SetPoint("TOPLEFT")
     rim:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 
+    local function dragButton()
+        local x, y = Minimap:GetCenter()
+        local scale = Minimap:GetEffectiveScale()
+        if not x or not y or scale <= 0 then return end
+        local cursorX, cursorY = GetCursorPosition()
+        local dx, dy = cursorX / scale - x, cursorY / scale - y
+        if dx == 0 and dy == 0 then return end
+        db.minimapButtonAngle = math.atan2(dy, dx)
+        positionButton()
+    end
+    button:SetScript("OnDragStart", function(self)
+        GameTooltip:Hide()
+        self:SetScript("OnUpdate", dragButton)
+    end)
+    local function stopButtonDrag(self)
+        self:SetScript("OnUpdate", nil)
+    end
+    button:SetScript("OnDragStop", function(self)
+        dragButton()
+        stopButtonDrag(self)
+    end)
+    button:SetScript("OnHide", stopButtonDrag)
+
     button:SetScript("OnClick", function(_, mouseButton)
         if mouseButton == "RightButton" then
             toggleOptions()
@@ -282,6 +318,7 @@ local function initialize()
         GameTooltip:SetText(title)
         GameTooltip:AddLine("Left-click to toggle the panel", 1, 1, 1)
         GameTooltip:AddLine("Right-click for options", 1, 1, 1)
+        GameTooltip:AddLine("Drag to move around the minimap", 0.7, 0.7, 0.7)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", function() GameTooltip:Hide() end)
