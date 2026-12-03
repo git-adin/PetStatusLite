@@ -1,3 +1,3 @@
-# Pet Status Lite 0.2.0
+# Pet Status Lite 0.2.1
 
-Added a ten-segment pet XP bar, an XP-per-hour readout, and an estimated time for your pet to reach your Hunter's current level. Right-click the minimap button to toggle each display. The bar is enabled by default, and both pace readouts are opt-in.
+Drag the addon button around the minimap with the left mouse button. Its position is saved per character.

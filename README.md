@@ -21,4 +21,4 @@ The build outputs the stable ZIP, a versioned ZIP, and checksums under `dist/`. 
 
 ## Forever smoke test
 
-In-client verification is pending. On a Hunter, compare the panel with the character sheet and its pet happiness indicator. Earn XP on a pet below your level. Confirm the bar fills below the XP row, enable the pace and estimate, and watch both update after two XP gains over at least 30 seconds. Feed the pet, dismiss it, and summon it again. Check both minimap clicks, drag the panel, and confirm the options and position survive `/reload`.
+In-client verification is pending. On a Hunter, compare the panel with the character sheet and its pet happiness indicator. Earn XP on a pet below your level. Confirm the bar fills below the XP row, enable the pace and estimate, and watch both update after two XP gains over at least 30 seconds. Feed the pet, dismiss it, and summon it again. Check both minimap clicks, drag the button and panel, and confirm their positions and the options survive `/reload`.
